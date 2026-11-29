@@ -247,5 +247,5 @@ The 13-phase v0.2 build order was completed; the phase definitions (objectives, 
   atomically and exposed to owners through `/api/security` (`storage`) and
   `/api/quotas` (`capacity`); members never see it. Values must be
   non-negative integers, and unavailable I/O samples stay `null`.
-- Full CORE-HOST suite: **929 passed, 10 skipped** (2026-11-28, Windows Python
+- Full CORE-HOST suite: **937 passed, 9 skipped** (2026-11-28, Windows Python
   3.14; booted Void/Ubuntu validation still blocked).

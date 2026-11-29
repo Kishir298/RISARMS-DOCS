@@ -16,7 +16,7 @@ not a hidden defect: none of them is claimed as done anywhere else.
 | 7 | OPEN | no OS sandbox; documented as workspace ≠ sandbox |
 | 8 | OPEN | reserve values require measuring the HP 14 itself |
 | 9 | OPEN | container/boot/physical validation not available here |
-| 10 | OPEN | pins await pushed CI on the new commits |
+| 10 | **DONE** | `components.lock.json` pinned to the pushed commits whose CI passed (CORE `af46d60`, RESCS `110be6e`, ASIS `aa3417a`, TIVISS-HOST `4df2f78`, TIVISS-CLIENT `95fe872`, ASCS unchanged `7e6cff4`); CORE-CLIENT keeps its upstream pin |
 | 11 | **BLOCKED** | CORE-CLIENT has no merge base with `origin/main`; trial merge hit 17 add/add conflicts. Owner must choose the authoritative tree |
 | 12 | **DONE** | README history section marked historical |
 
