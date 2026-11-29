@@ -241,5 +241,11 @@ The 13-phase v0.2 build order was completed; the phase definitions (objectives, 
   versioned health report, measured resource sample (`None` = not measured),
   bounded deduplicated alerts, a bounded restart policy and measured-resource
   job admission. `tests/health/test_supervision_contract.py` (11 tests).
+- **RESCS capacity ingest.** `POST /api/internal/rescs/report` accepts the
+  versioned `rescs.quota` payload authenticated with the shared RESCS key
+  (constant-time compare, never a user session). The latest snapshot is stored
+  atomically and exposed to owners through `/api/security` (`storage`) and
+  `/api/quotas` (`capacity`); members never see it. Values must be
+  non-negative integers, and unavailable I/O samples stay `null`.
 - Full CORE-HOST suite: **929 passed, 10 skipped** (2026-11-28, Windows Python
   3.14; booted Void/Ubuntu validation still blocked).

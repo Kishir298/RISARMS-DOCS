@@ -172,5 +172,16 @@ The cross-system view lives in [Development Roadmap](../development/roadmap.md).
   per-area limits, and the AI-memory cap 20 GB → 15 GB at five active users.
   Admission is serialised under one lock; over-quota blocks growth and never
   deletes data; the CORE report uses `null` for unavailable I/O measurements.
-- RESCS suite: **338 passed, 4 skipped** (PostgreSQL/S3 live checks skipped —
+- `rescs.quota.QuotaManager` is now injected into both `FileService` and
+  `UploadService`, so uploads, streamed writes, restores, deletes and purges
+  share one byte-admission lock. Usage is seeded from committed metadata;
+  failed stores and failed metadata writes release their reservation.
+  `RESCS_QUOTA_ACCOUNTS` (comma-separated) activates the shared budget; empty
+  keeps the legacy per-owner limits.
+- `rescs.core_report.CoreReporter` pushes the report to
+  `POST /api/internal/rescs/report` with the shared RESCS key, on a configurable
+  interval (`RESCS_CORE_URL`, `RESCS_CORE_REPORT_KEY`,
+  `RESCS_CORE_REPORT_INTERVAL_SECONDS`, minimum 5s). Failures are logged and
+  retried; unavailable I/O metrics are `null`, never zero.
+- RESCS suite: **349 passed, 4 skipped** (PostgreSQL/S3 live checks skipped —
   not configured).

@@ -8,11 +8,10 @@
 > **IMPLEMENTED** across `TIVISS-HOST` (policy engine, capability tokens, local
 > PDP) and `TIVISS-CLIENT` v0.2.0 (device security client, 72 tests).
 >
-> Legacy AI modules still exist in `TIVISS-HOST/tiviss/` for history and were
-> not deleted. They are **not** wired into CORE or RISARMS-ui, have no launch
-> path in the desktop client, and must not be described as the TIVISS role.
-> Removing them is tracked as follow-up work; no user data is deleted by this
-> change.
+> The legacy AI agent package, its `tiviss` console script and its test suite
+> were **removed** from `TIVISS-HOST` on 2026-11-28. Only the four security
+> distributions remain. The repository is now security-only in code as well as
+> in documentation.
 
 ## 1. Role and ownership
 
@@ -85,7 +84,6 @@ fallback from a failed remote fetch to a permissive default.
 
 ## 5. Repositories
 
-- `https://github.com/Kishir298/TIVISS-HOST` — host security packages (and
-  legacy AI modules pending removal).
+- `https://github.com/Kishir298/TIVISS-HOST` — host security packages only.
 - `https://github.com/Kishir298/TIVISS-CLIENT` — device security client
   (`tiviss-client` 0.2.0).

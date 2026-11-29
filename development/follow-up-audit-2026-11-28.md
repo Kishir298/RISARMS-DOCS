@@ -3,6 +3,27 @@
 Items are ordered by risk. Each is a known limitation of the completed work,
 not a hidden defect: none of them is claimed as done anywhere else.
 
+## Status after the follow-up pass (same day)
+
+| # | Status | Evidence |
+| --- | --- | --- |
+| 1 | **DONE** | `tiviss` package, entry point and legacy tests removed; TIVISS-HOST 79 passed, 20 AF_UNIX skips |
+| 2 | **DONE** | one `QuotaManager` injected into `FileService` + `UploadService`; concurrent test (10 writers, 3 admitted) |
+| 3 | **DONE** | authenticated `POST /api/internal/rescs/report`, owner-only snapshots; RESCS `CoreReporter` |
+| 4 | **DONE** (quota + env/API toggle) | `MemorySyncService` headroom pre-check and local-only mode; UI toggle still open |
+| 5 | **DONE** | jittered exponential backoff on events; new bounded health queue |
+| 6 | **DONE** (desktop) | pending and `DEVICE_REJECTED` states; CORE-CLIENT has no HTTP login flow |
+| 7 | OPEN | no OS sandbox; documented as workspace ≠ sandbox |
+| 8 | OPEN | reserve values require measuring the HP 14 itself |
+| 9 | OPEN | container/boot/physical validation not available here |
+| 10 | OPEN | pins await pushed CI on the new commits |
+| 11 | **BLOCKED** | CORE-CLIENT has no merge base with `origin/main`; trial merge hit 17 add/add conflicts. Owner must choose the authoritative tree |
+| 12 | **DONE** | README history section marked historical |
+
+
+
+### Original findings (kept for history; status is in the table above)
+
 | # | Area | Limitation | Fix | Risk if ignored |
 | --- | --- | --- | --- | --- |
 | 1 | TIVISS-HOST | Legacy AI modules (`tiviss/personality`, conversation, voice, model providers, handover) still exist on disk and are only *unwired*. `pyproject` may still expose their entry points. | Inventory every legacy module and console script; delete code and entry points; keep a `CHANGELOG` note; verify no import path or UI reference remains. | A user or script could still run the retired agent; docs and code disagree. |

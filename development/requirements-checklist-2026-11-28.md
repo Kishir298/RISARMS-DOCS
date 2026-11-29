@@ -18,17 +18,17 @@ Status vocabulary: `IMPLEMENTED` / `IN DEVELOPMENT` / `PLANNED` / `FUTURE`.
 
 | Repository | Command | Result |
 | --- | --- | --- |
-| TIVISS-CLIENT | `python -m pytest -q` | **72 passed** |
+| TIVISS-CLIENT | `python -m pytest -q` | **77 passed** |
 | TIVISS-CLIENT | `python -m ruff check tiviss_client tests` | clean |
 | ASCS | `python -m pytest` | **1010 passed, 22 skipped** |
 | ASCS | `python -m ruff check agent tests --select F` | clean |
-| CORE-HOST | `python -m pytest` | **929 passed, 10 skipped** |
+| CORE-HOST | `python -m pytest` | **937 passed, 9 skipped** |
 | CORE-HOST | `python -m ruff check core/health tests/health --select F` | clean |
-| RESCS | `python -m pytest -q` | **338 passed, 4 skipped** |
+| RESCS | `python -m pytest -q` | **349 passed, 4 skipped** |
 | RESCS | `python -m ruff check` on new modules/tests `--select F` | clean |
-| ASIS | `python -m pytest` | **959 passed, 19 skipped** |
+| ASIS | `python -m pytest` | **963 passed, 19 skipped** |
 | ASIS | `python -m ruff check asis/integrations tests/test_rescs_memory_sync.py --select F` | clean |
-| RISARMS-ui | `python -m pytest` | **298 passed** |
+| RISARMS-ui | `python -m pytest` | **300 passed** |
 
 Environment: Windows 11, Python 3.14.7, pytest 9.1.1. `RESCS` integration tests
 requiring PostgreSQL/S3 were skipped because those services are not configured.
@@ -50,11 +50,11 @@ requiring PostgreSQL/S3 were skipped because those services are not configured.
 
 | Requirement | Status | Implementation / evidence |
 | --- | --- | --- |
-| Remove active TIVISS personality/conversation/voice/model/handover behaviour from the ecosystem | IMPLEMENTED (UI/routes) / **IN DEVELOPMENT** (host code) | UI navigation, local launch, tasks and settings no longer reference TIVISS AI; `SecurityPage` replaces chat. Legacy modules remain in `TIVISS-HOST/tiviss/` and are not wired anywhere; deletion is follow-up |
+| Remove active TIVISS personality/conversation/voice/model/handover behaviour from the ecosystem | IMPLEMENTED | UI navigation, local launch, tasks and settings no longer reference TIVISS AI; `SecurityPage` replaces chat. The `tiviss` package, console script and tests were deleted from `TIVISS-HOST`; 79 passed, 20 AF_UNIX skips on Windows |
 | Reuse policy engine, protocol, tokens, PDP daemon/client | IMPLEMENTED | `TIVISS-HOST/security/*`; CORE `core/security/pdp.py` |
 | Authenticated device security integration through CORE | IMPLEMENTED | `tiviss_client/transport.py`, `security.py`; 72 passed |
 | Policy retrieval + revocation handling | IMPLEMENTED | `tiviss_client/policy.py`; `tests/test_policy.py` |
-| Bounded durable offline security-event reporting | IMPLEMENTED | `tiviss_client/events.py`; `tests/test_events.py` (9 tests) |
+| Bounded durable offline security-event reporting | IMPLEMENTED | `tiviss_client/events.py`; `tests/test_events.py` (9 tests). Failed batches defer with jittered exponential backoff and are bounded by attempts |
 | Transfer size/hash verification with authenticated metadata | IMPLEMENTED | `tiviss_client/integrity.py`; `tests/test_integrity.py` |
 | Incomplete/unverified download handling | IMPLEMENTED | `.part` staging, `incomplete_files`, `discard_incomplete` |
 | Optional scanner with CLEAN/DETECTED/ERROR/NOT_SCANNED | IMPLEMENTED | `tiviss_client/scanner.py`; `tests/test_scanner.py` (6 tests) |
@@ -81,8 +81,8 @@ requiring PostgreSQL/S3 were skipped because those services are not configured.
 | Never silently delete on quota shrink | IMPLEMENTED | `QuotaManager.refresh` keeps usage; over-quota reported |
 | Over-quota reports + growth restriction | IMPLEMENTED | `QuotaReport`, `growth_allowed=False`, `deletion_allowed=True` |
 | Resolve overrides/over-quota vs remaining budget | IMPLEMENTED | overrides applied first from available budget, `override_clamped` flag; over-quota usage remains counted |
-| Atomic enforcement across writes/uploads/retries/memory sync | IMPLEMENTED (library) / **IN DEVELOPMENT** (wiring) | `QuotaManager.reserve` under one lock; existing `FileService` has its own race-safe quota. The service has **not** been switched to the new policy object yet |
-| Report usage/capacity/readiness/latency to CORE; unavailable ≠ zero | IMPLEMENTED (library) / **IN DEVELOPMENT** (transport) | `report_to_core()` with `None` I/O metrics; HTTP route not added |
+| Atomic enforcement across writes/uploads/retries/memory sync | IMPLEMENTED | `QuotaManager` is injected into `FileService` and `UploadService`; one lock covers create, streamed create, upload finalize, restore and purge. `tests/unit/test_file_quota_wiring.py` (6 tests, including 10 concurrent writers) |
+| Report usage/capacity/readiness/latency to CORE; unavailable ≠ zero | IMPLEMENTED | `CoreReporter` posts to `POST /api/internal/rescs/report` with the shared key; CORE validates and stores it for owners. `tests/unit/test_core_report.py` (5) + `CORE-HOST/tests/test_rescs_report.py` (4) |
 | No intrusive continuous disk benchmarks | IMPLEMENTED | no benchmarking loop; only caller-supplied measured metrics |
 
 ## 4. Structured AI memory
@@ -96,8 +96,8 @@ requiring PostgreSQL/S3 were skipped because those services are not configured.
 | Stable ids/schema versions/idempotent retries | IMPLEMENTED | `schema_version: 1`, `Idempotency-Key` per op; test |
 | Conflict handling preserving unsynchronised changes | IMPLEMENTED | conflict record + `#conflict-<id>` copy; test |
 | Tombstone propagation | IMPLEMENTED | delete pushes tombstone; pull applies deleted records; tests |
-| Quota enforcement + clear sync status | **IN DEVELOPMENT** | `SyncStatus` implemented; RESCS quota check is not yet called from the sync path |
-| Explicit local-only vs synchronized control | **IN DEVELOPMENT** | configuration is explicit (opt-in env), no per-memory UI toggle yet |
+| Quota enforcement + clear sync status | IMPLEMENTED | `MemorySyncService.push` asks CORE for `ai_memory` headroom and stops before exceeding it, leaving the change queued; unmeasurable quota does not fake success. 4 tests |
+| Explicit local-only vs synchronized control | IMPLEMENTED (sync layer) / **IN DEVELOPMENT** (UI toggle) | `RISARMS_MEMORY_LOCAL_ONLY` and `set_local_only()` stop queueing uploads entirely; no desktop toggle yet |
 | Reuse UI transcript/file queues where suitable | PLANNED | not wired; transcripts remain distinct from structured memory |
 | Never expose one user's memories to another | IMPLEMENTED | account guard + redaction tests |
 | Never forward server credentials to model processes | IMPLEMENTED (design) | credential lives in the integration object; model prompts only receive rendered memory text |
@@ -113,7 +113,7 @@ requiring PostgreSQL/S3 were skipped because those services are not configured.
 | Credentials bound to account/device, expiry, revocation | IMPLEMENTED | existing expiry 90d + `revoke_device` |
 | Immediate session invalidation on revocation | IMPLEMENTED | deletes bound sessions; test |
 | Auditable enrollment/approval/revocation events | IMPLEMENTED | `audit()` writes `device_approved`, `device_rejected`, `device_revoked`, `device_bootstrap_approved` |
-| Approved account login does not auto-approve a new device | IMPLEMENTED | test `test_approved_account_login_does_not_auto_approve_new_device` |
+| Approved account login does not auto-approve a new device | IMPLEMENTED | test `test_approved_account_login_does_not_auto_approve_new_device`; the desktop shows pending and device-rejected states distinctly |
 | Identity from credentials, never client-supplied owner ids | IMPLEMENTED | credential lookup; gateway uses session user |
 | Documented bootstrap without weakening later enrollment | IMPLEMENTED | first owner device only; `bootstrap` flag; docs below |
 
@@ -126,7 +126,7 @@ requiring PostgreSQL/S3 were skipped because those services are not configured.
 | CPU/RAM/storage reporting where supported | IMPLEMENTED | `sample_resources` (Linux `/proc/meminfo`, `getloadavg`, `disk_usage`); unsupported → `None` |
 | Failure detection, backoff, restart limits | IMPLEMENTED | `FailureTracker`; test |
 | Admin alerts, severity, dedup, retention | IMPLEMENTED | `AlertStore`; tests |
-| Client-side offline reporting queues | IMPLEMENTED (security events) / **IN DEVELOPMENT** (general health) | `tiviss_client/events.py`; no health-specific client queue |
+| Client-side offline reporting queues | IMPLEMENTED | Security events plus `tiviss_client/health.py`: bounded durable health queue, versioned batches, jittered retries. `tests/test_health.py` (5) |
 | Recovery for approved failure cases | PLANNED | no automatic restart executor; restart policy is advisory only |
 | systemd (Ubuntu) + runit (Void) integration | IN DEVELOPMENT | RISARMS-HOST units exist; no changes needed for these contracts; boot validation blocked |
 | Resource-aware admission with measured values + reasons | IMPLEMENTED | `admit_job`; tests; unmeasured → queue |
